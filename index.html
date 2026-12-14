@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c10">
+<title>Найкращий урбекс року 🏆</title>
+<style>
+:root{
+  --bg:#0b0c10;--s1:#14161d;--s2:#1b1e27;--line:#262a36;
+  --txt:#f4f5f8;--mut:#8a90a2;
+  --acc:#ff9f1a;--acc2:#ff5e3a;
+  --gold:#ffcf4a;--silver:#cfd5e0;--bronze:#d9925a;
+  --green:#2ecc71;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;line-height:1.35;
+  background-image:radial-gradient(700px 380px at 50% -80px,rgba(255,159,26,.18),transparent 70%)}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 60px}
+
+/* ---------- РЕКЛАМА ---------- */
+.ad{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:linear-gradient(135deg,#143324,#0f2219);border:1px solid #28583d;cursor:pointer;user-select:none;position:relative}
+.ad .ic{width:48px;height:48px;border-radius:14px;background:#1f4d33;display:grid;place-items:center;font-size:26px;flex:none}
+.ad .tx{flex:1;min-width:0}
+.ad .tx b{display:block;font-size:15px}
+.ad .tx span{font-size:12.5px;color:#9fd2b5}
+.ad .go{flex:none;background:var(--green);color:#06210f;font-weight:800;font-size:14px;text-decoration:none;padding:11px 16px;border-radius:12px}
+.ad .tag{position:absolute;top:-8px;left:14px;background:#0b0c10;border:1px solid #28583d;color:#7fbf9a;font-size:10px;letter-spacing:1px;padding:1px 8px;border-radius:20px}
+
+/* ---------- ШАПКА ---------- */
+.hero{text-align:center;padding:30px 0 20px}
+.hero .cup{font-size:54px;filter:drop-shadow(0 6px 20px rgba(255,159,26,.5))}
+.hero h1{font-size:30px;font-weight:900;letter-spacing:-.5px;margin-top:6px}
+.hero h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:14px;margin-top:6px}
+.stat{display:inline-flex;gap:6px;align-items:center;margin-top:12px;background:var(--s1);border:1px solid var(--line);border-radius:30px;padding:6px 14px;font-size:13px;color:var(--mut)}
+.stat b{color:var(--txt)}
+
+.actions{display:grid;gap:10px;margin:6px 0 26px}
+.extra-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.extra-actions .btn{font-size:13px;padding:12px 10px}
+.extra-actions #myPlace{grid-column:1/-1}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0 16px}
+.stat-card{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}
+.stat-card small{display:block;color:var(--mut);font-size:11px;margin-bottom:5px}
+.stat-card b{display:block;font-size:19px;overflow-wrap:anywhere}
+.stat-card.wide{grid-column:1/-1}
+@media(max-width:360px){.extra-actions{grid-template-columns:1fr}.extra-actions #myPlace{grid-column:auto}}
+.btn{border:0;border-radius:14px;padding:15px 18px;font-size:16px;font-weight:800;cursor:pointer;color:#1a0f00;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:transform .12s,opacity .2s;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:var(--s2);color:var(--txt);border:1px solid var(--line);font-weight:700}
+.btn.ok{background:rgba(46,204,113,.15);color:var(--green);border:1px solid rgba(46,204,113,.4)}
+.btn.red{background:#e5484d;color:#fff}
+.btn.sm{padding:9px 13px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* ---------- ПЬЄДЕСТАЛ ---------- */
+.sec-title{font-size:13px;font-weight:800;color:var(--mut);letter-spacing:1.2px;text-transform:uppercase;margin:0 2px 12px}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end;margin-bottom:28px}
+.pod{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px 6px 12px;text-align:center;position:relative;min-width:0}
+.pod.p1{padding-top:26px;padding-bottom:20px;border-color:rgba(255,207,74,.55);background:linear-gradient(180deg,rgba(255,207,74,.12),var(--s1) 60%);box-shadow:0 10px 40px rgba(255,207,74,.12)}
+.pod .crown{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:26px}
+.av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;font-weight:900;font-size:18px;color:#fff;border:3px solid var(--s2)}
+.pod.p1 .av{width:68px;height:68px;font-size:22px;border-color:var(--gold)}
+.pod.p2 .av{border-color:var(--silver)}
+.pod.p3 .av{border-color:var(--bronze)}
+.pod .nm{font-size:12.5px;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:32px;padding:0 2px}
+.pod .vt{font-size:22px;font-weight:900;margin-top:4px}
+.pod .vl{font-size:11px;color:var(--mut)}
+.pod.p1 .vt{color:var(--gold)}.pod.p2 .vt{color:var(--silver)}.pod.p3 .vt{color:var(--bronze)}
+.medal{position:absolute;top:8px;left:8px;font-size:16px}
+
+/* ---------- РЕЙТИНГ ---------- */
+.rank{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:12px;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:11px 12px}
+.row .pos{width:24px;text-align:center;font-weight:900;color:var(--mut);font-size:15px;flex:none}
+.row .av{width:42px;height:42px;font-size:14px;margin:0;border:0;flex:none}
+.row .mid{flex:1;min-width:0}
+.row .t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .bar{height:5px;background:var(--s2);border-radius:5px;margin-top:7px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:5px;transition:width .7s}
+.row .num{text-align:right;flex:none;min-width:44px}
+.row .num b{font-size:18px;display:block}
+.row .num small{color:var(--mut);font-size:11px}
+.row.mine{border-color:rgba(46,204,113,.6)}
+.mine-tag{color:var(--green);font-size:11px;font-weight:700;margin-left:6px}
+
+/* ---------- МОДАЛКИ ---------- */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.open{display:flex}
+.box{background:var(--s1);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 16px 22px;width:100%;max-width:640px;max-height:90vh;display:flex;flex-direction:column;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.box h3{font-size:19px;margin-bottom:4px}
+.box .sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.pick{overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;padding-bottom:2px}
+.opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--s2);cursor:pointer}
+.opt .av{width:38px;height:38px;font-size:13px;margin:0;border:0}
+.opt .t{flex:1;font-weight:700}
+.opt .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);flex:none}
+.opt.sel{border-color:var(--acc);background:rgba(255,159,26,.1)}
+.opt.sel .rd{border-color:var(--acc);background:var(--acc);box-shadow:inset 0 0 0 4px var(--s2)}
+.box input{width:100%;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px;margin-bottom:14px;font-family:inherit}
+.box input:focus{outline:2px solid var(--acc);border-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.req{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.req span{flex:1;word-break:break-word;font-weight:600}
+.empty{color:var(--mut);font-size:14px;padding:8px 0}
+.adm-sec{overflow:auto;margin-bottom:14px}
+.offline{background:rgba(255,159,26,.12);border:1px solid rgba(255,159,26,.4);color:var(--acc);border-radius:12px;padding:9px 12px;font-size:12.5px;margin:0 0 14px;text-align:center}
+.offline[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#fff;color:#111;padding:12px 18px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:99;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.podium{gap:8px;margin-bottom:26px}
+.pod,.pod.p1{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end}
+.pod .top{text-align:center;padding:0 2px 8px}
+.pod .mdl{font-size:26px}
+.pod .nm{min-height:0;text-transform:uppercase;font-weight:800}
+.step{border-radius:14px 14px 0 0;display:grid;place-items:center;font-size:34px;font-weight:900;color:rgba(0,0,0,.5)}
+.p1 .step{height:120px;background:linear-gradient(180deg,var(--gold),#c99a1e)}
+.p2 .step{height:88px;background:linear-gradient(180deg,var(--silver),#8f97a6)}
+.p3 .step{height:60px;background:linear-gradient(180deg,var(--bronze),#9a6232)}
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--txt);font-size:15px;margin-bottom:10px;font-family:inherit}
+#nick{text-transform:uppercase}
+.cf{position:fixed;top:-30px;font-size:24px;pointer-events:none;z-index:120;animation:fall 2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.5}}
+
+/* Admin panel layout */
+.modal{align-items:center;padding:14px}
+.admin-box{width:min(100%,620px);max-height:92vh;border-radius:22px;padding:18px;gap:12px;overflow:hidden}
+.admin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.admin-head h3{margin:0;font-size:21px}.admin-head .sub{margin:4px 0 0}
+.admin-x{width:36px;height:36px;flex:none;border:1px solid var(--line);border-radius:11px;background:var(--s2);color:var(--txt);font-size:17px}
+.admin-section{min-height:0}.admin-section-title{display:flex;flex-direction:column;gap:3px;margin-bottom:8px;font-weight:800;font-size:14px}
+.admin-section-title small{font-size:11px;color:var(--mut);font-weight:500}
+.adm-sec{max-height:23vh;overflow:auto;margin:0;padding-right:3px}
+.admin-section:last-of-type .adm-sec{max-height:26vh}
+.req{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.req-info{grid-column:1/-1;color:var(--mut);font-size:11px;overflow-wrap:anywhere}
+.req-name{min-width:0;width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--txt);font:inherit;font-size:14px}
+.req-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.req .btn{white-space:nowrap}.admin-add{display:flex;gap:8px;align-items:center}
+.admin-add input{flex:1;min-width:0;margin:0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--txt);font:inherit;font-size:14px}
+.admin-close{width:100%;flex:none}
+@media(max-width:420px){.modal{padding:8px}.admin-box{padding:14px;border-radius:18px;max-height:95vh}.req .req-actions{grid-column:1/-1;justify-content:flex-start}.admin-add{align-items:stretch;flex-direction:column}.admin-add .btn{width:100%}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Реклама -->
+  <div class="ad" id="ad">
+    <span class="tag">РЕКЛАМА</span>
+    <div class="ic">🗺️</div>
+    <div class="tx"><b>Карти бомбосховищ</b><span>Найближче укриття завжди під рукою</span></div>
+    <a class="go" id="adGo" href="https://dozteamurbex.vercel.app" target="_blank" rel="noopener">Відкрити</a>
+  </div>
+
+  <!-- Шапка -->
+  <section class="hero">
+    <div class="cup">🏆</div>
+    <h1>Найкращий <span>урбекс</span> року</h1>
+    <div class="stat">Голосів: <b id="total">0</b> · учасників: <b id="people">0</b> · відрив лідера: <b id="gap">0</b></div>
+  </section>
+
+  <div class="offline" id="offline" hidden>📴 Офлайн-режим: голоси зберігаються тільки на цьому пристрої</div>
+
+  <div class="actions">
+    <button class="btn" id="openVote">🗳️ Проголосувати за найкращого</button>
+    <button class="btn sec" id="openAdd">➕ Додати урбекса</button>
+    <div class="extra-actions">
+      <button class="btn sec" id="statsOpen">📊 Статистика рейтингу</button>
+      <button class="btn sec" id="copyTop">📋 Скопіювати рейтинг</button>
+      <button class="btn sec" id="myPlace">📍 Де я в рейтингу?</button>
+    </div>
+  </div>
+
+  <!-- Топ-3 -->
+  <div class="sec-title">🔥 Топ 3</div>
+  <div class="podium" id="podium"></div>
+
+  <!-- Весь рейтинг -->
+  <div class="sec-title">📊 Повний рейтинг</div>
+  <input class="search" id="q" placeholder="🔍 Пошук урбекса...">
+  <div class="rank" id="rank"><p class="empty">Завантаження…</p></div>
+</div>
+
+<!-- Вікно голосування -->
+<div class="modal" id="mVote"><div class="box">
+  <h3>Хто найкращий урбекс?</h3>
+  <p class="sub">Обери одного. Голос можна змінити будь-коли.</p>
+  <div class="pick" id="pick"></div>
+  <div class="two"><button class="btn sec" data-close>Скасувати</button><button class="btn" id="confirm" disabled>Підтвердити голос</button></div>
+</div></div>
+
+<!-- Додати урбекса -->
+<div class="modal" id="mAdd"><div class="box">
+  <h3>Додати урбекса</h3>
+  <p class="sub">Введи нік. Після перевірки адміном він з'явиться в списку.</p>
+  <input id="nick" maxlength="40" placeholder="NICK (ENGLISH)" autocomplete="off">
+  <div class="two"><button class="btn sec" data-close>Скасувати</button><button class="btn" id="sendAdd">Відправити</button></div>
+</div></div>
+
+<!-- Пароль -->
+<div class="modal" id="mPass"><div class="box">
+  <h3>🔒 Вхід для адміна</h3>
+  <p class="sub">Введи пароль.</p>
+  <input id="pass" type="password" placeholder="Пароль">
+  <div class="two"><button class="btn sec" data-close>Скасувати</button><button class="btn" id="enter">Увійти</button></div>
+</div></div>
+
+<!-- Адмін-панель -->
+<div class="modal" id="mAdmin"><div class="box admin-box">
+  <div class="admin-head"><div><h3>⚙️ Адмін-панель</h3><p class="sub">Керування заявками та учасниками</p></div><button class="admin-x" data-close>✕</button></div>
+  <section class="admin-section"><div class="admin-section-title">📨 Заявки <small>Початковий нік можна повернути або замінити</small></div><div class="adm-sec" id="reqs"><p class="empty">Заявок немає</p></div></section>
+  <section class="admin-section"><div class="admin-section-title">➕ Додати учасника <small>Без заявки</small></div><div class="admin-add"><input id="adminNewNick" maxlength="40" placeholder="Нікнейм учасника"><button class="btn sm" id="adminAdd">Додати</button></div></section>
+  <section class="admin-section"><div class="admin-section-title">👥 Учасники рейтингу <small>Редагуй нікнейми або видаляй</small></div><div class="adm-sec" id="dels"></div></section>
+  <button class="btn sec admin-close" data-close>Закрити панель</button>
+</div></div>
+
+<div class="modal" id="mStats"><div class="box">
+  <h3>📊 Статистика рейтингу</h3>
+  <p class="sub">Поточні результати голосування</p>
+  <div class="stats-grid" id="statsGrid"></div>
+  <button class="btn sec" data-close>Закрити</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+const CFG = {
+  apiKey: "AIzaSyAvH0ZFX9hCAj_yJTvh0oB4-mgsbvnAf-A",
+  authDomain: "topdigg-c4c57.firebaseapp.com",
+  projectId: "topdigg-c4c57",
+  storageBucket: "topdigg-c4c57.firebasestorage.app",
+  messagingSenderId: "751680613371",
+  appId: "1:751680613371:web:1ef99c2848d0d181fdf95e",
+  measurementId: "G-9FRKX9D4M1"
+};
+const ADMIN_PASS = "dozurbexnaemnikrozer";
+const V = "10.12.2";
+
+const SEED = [
+  ["DOZ URBEX",4],["URBEX IVANO-FRANKIVSK",3],["NAEMNIK IF",3],["PANAMA IF",2],["SOER",2],
+  ["DOUBLE URBEX",1],["SISKA IF",1],["COCONUT",0],["BIRDEN IF",0],["TURIST IF",0],
+  ["VINSHAKHTA UKR",0],["BOLTORIZ IF",0],["ELEVATOR IF",0],["URBEX TALENT",0],["STALKER UKR",0]
+];
+
+const $ = s => document.querySelector(s);
+const toast = t => { const e=$("#toast"); e.textContent=t; e.classList.add("show"); setTimeout(()=>e.classList.remove("show"),2400); };
+const openM = id => $(id).classList.add("open");
+const closeAll = () => document.querySelectorAll(".modal").forEach(m=>m.classList.remove("open"));
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeAll);
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeAll()}));
+
+const hue = s => { let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))%360; return h; };
+const initials = s => s.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+function avatar(name){
+  const d=document.createElement("div"); d.className="av";
+  const h=hue(name);
+  d.style.background=`linear-gradient(135deg,hsl(${h} 70% 45%),hsl(${(h+40)%360} 70% 35%))`;
+  d.textContent=initials(name); return d;
+}
+const OLD = {"Доз Урбекс":"DOZ URBEX","Урбекс Івано-Франківськ":"URBEX IVANO-FRANKIVSK","Найомнік ІФ":"NAEMNIK IF","Панама ІФ":"PANAMA IF","Соер":"SOER","Дабл Урбекс":"DOUBLE URBEX","Сіська ІФ":"SISKA IF","Коконат":"COCONUT","Бірден ІФ":"BIRDEN IF","Турист ІФ":"TURIST IF","Віншахта УКР":"VINSHAKHTA UKR","Болторіз ІФ":"BOLTORIZ IF","Елеватор ІФ":"ELEVATOR IF","Урбекс Талент":"URBEX TALENT","Сталкер УКР":"STALKER UKR"};
+const TR = {а:"a",б:"b",в:"v",г:"h",ґ:"g",д:"d",е:"e",є:"ie",ж:"zh",з:"z",и:"y",і:"i",ї:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"kh",ц:"ts",ч:"ch",ш:"sh",щ:"shch",ь:"",ю:"iu",я:"ia",ы:"y",э:"e",ъ:"",ё:"e"};
+const fmt = s => { s=(s||"").trim(); if (OLD[s]) return OLD[s]; return s.toLowerCase().replace(/[а-яіїєґыэъё]/g,c=>TR[c]??"").toUpperCase(); };
+const store_get = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const store_set = (k,v) => { try { localStorage.setItem(k,v); } catch(e){} };
+
+/* ================= СХОВИЩЕ: ЛОКАЛЬНЕ (працює як файл) ================= */
+function localStore(){
+  const KEY = "urbexLocalData";
+  let data;
+  try { data = JSON.parse(store_get(KEY)); } catch(e){}
+  if (!data || !data.diggers) data = { diggers: SEED.map(([name,votes],i)=>({id:"s"+i,name,votes})), requests: [] };
+  let dCb = null, rCb = null;
+  const save = () => store_set(KEY, JSON.stringify(data));
+  const emit = () => { if(dCb) dCb(data.diggers.map(d=>({...d}))); if(rCb) rCb(data.requests.map(r=>({...r}))); };
+  save();
+  return {
+    mode: "local",
+    onDiggers(cb){ dCb = cb; cb(data.diggers.map(d=>({...d}))); },
+    onRequests(cb){ rCb = cb; cb(data.requests.map(r=>({...r}))); },
+    async vote(id,prev){ const d=data.diggers.find(x=>x.id===id); if(d) d.votes=(d.votes||0)+1; const p=prev&&data.diggers.find(x=>x.id===prev); if(p) p.votes=Math.max(0,(p.votes||0)-1); save(); emit(); },
+    async addRequest(name){ data.requests.push({id:"r"+Date.now(),name}); save(); emit(); },
+    async approve(r){ data.diggers.push({id:"d"+Date.now(),name:r.name,votes:0}); data.requests=data.requests.filter(x=>x.id!==r.id); save(); emit(); },
+    async reject(id){ data.requests=data.requests.filter(x=>x.id!==id); save(); emit(); },
+    async del(id){ data.diggers=data.diggers.filter(x=>x.id!==id); save(); emit(); }
+  };
+}
+
+/* ================= СХОВИЩЕ: FIREBASE (онлайн, спільні голоси) ================= */
+async function cloudStore(){
+  const appM = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const app = appM.initializeApp(CFG);
+  const db = fs.initializeFirestore(app, { experimentalAutoDetectLongPolling: true, useFetchStreams: false });
+  const { collection, doc, onSnapshot, addDoc, setDoc, deleteDoc, updateDoc, increment, serverTimestamp } = fs;
+  return {
+    mode: "cloud",
+    onDiggers(cb,err){ return onSnapshot(collection(db,"diggers"), s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))), err); },
+    onRequests(cb,err){ return onSnapshot(collection(db,"requests"), s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))), err); },
+    async vote(id,prev){ await updateDoc(doc(db,"diggers",id), {votes: increment(1)}); if(prev){ try{ await updateDoc(doc(db,"diggers",prev), {votes: increment(-1)}); }catch(e){} } },
+    addRequest: name => addDoc(collection(db,"requests"), {name, createdAt: serverTimestamp()}),
+    async approve(r){ await addDoc(collection(db,"diggers"), {name:r.name, votes:0, createdAt:serverTimestamp()}); await deleteDoc(doc(db,"requests",r.id)); },
+    reject: id => deleteDoc(doc(db,"requests",id)),
+    del: id => deleteDoc(doc(db,"diggers",id)),
+    async seed(){ for (let i=0;i<SEED.length;i++) await setDoc(doc(db,"diggers","seed_"+i), {name:SEED[i][0], votes:SEED[i][1], createdAt:serverTimestamp()}); }
+  };
+}
+
+/* ================= ЗАГАЛЬНА ЛОГІКА ================= */
+let store = null, diggers = [], myVote = store_get("urbexVote"), selected = null, localActive = false, unsubReq = null;
+
+function setData(list){
+  diggers = list.slice().sort((a,b)=>(b.votes||0)-(a.votes||0) || a.name.localeCompare(b.name,"uk"));
+  render(); renderDels();
+}
+
+function useLocal(){
+  if (localActive) return;
+  localActive = true;
+  if (unsubReq) { try{unsubReq()}catch(e){} unsubReq = null; }
+  store = localStore();
+  $("#offline").hidden = false;
+  store.onDiggers(setData);
+}
+
+async function boot(){
+  if (["file:","content:"].includes(location.protocol)) { useLocal(); return; }
+  try { store = await cloudStore(); } catch(e){ console.error(e); useLocal(); return; }
+  let got = false, seeded = false;
+  const timer = setTimeout(()=>{ if(!got) useLocal(); }, 8000);
+  store.onDiggers(list=>{
+    if (localActive) return;
+    got = true; clearTimeout(timer);
+    if (!list.length && !seeded) { seeded = true; store.seed(); return; }
+    setData(list);
+  }, err=>{ console.error(err); clearTimeout(timer); useLocal(); });
+}
+
+function render(){
+  const total = diggers.reduce((a,d)=>a+(d.votes||0),0);
+  $("#total").textContent = total;
+  $("#people").textContent = diggers.length;
+  $("#gap").textContent = diggers.length>1 ? (diggers[0].votes||0)-(diggers[1].votes||0) : 0;
+  const vb = $("#openVote"), m = diggers.find(d=>d.id===myVote);
+  if (myVote && m) { vb.textContent = "🔄 Змінити голос (зараз: "+fmt(m.name)+")"; vb.className = "btn ok"; }
+  else { vb.textContent = "🗳️ Проголосувати за найкращого"; vb.className = "btn"; }
+
+  const pod = $("#podium"); pod.innerHTML = "";
+  [1,0,2].forEach(i=>{
+    const d = diggers[i]; if(!d) return;
+    const el = document.createElement("div"); el.className = "pod p"+(i+1);
+    el.innerHTML = '<div class="top"><div class="mdl"></div><div class="nm"></div><div class="vt"></div><div class="vl">голосів</div></div><div class="step"></div>';
+    el.querySelector(".mdl").textContent = ["🥇","🥈","🥉"][i];
+    el.querySelector(".nm").textContent = fmt(d.name);
+    el.querySelector(".vt").textContent = d.votes||0;
+    el.querySelector(".step").textContent = i+1;
+    pod.appendChild(el);
+  });
+  renderRank();
+}
+
+function renderRank(){
+  const total = diggers.reduce((a,d)=>a+(d.votes||0),0);
+  const max = Math.max(1,...diggers.map(d=>d.votes||0));
+  const q = $("#q").value.trim().toUpperCase();
+  const rank = $("#rank"); rank.innerHTML = "";
+  diggers.forEach((d,i)=>{
+    if (q && !fmt(d.name).includes(q)) return;
+    const row = document.createElement("div"); row.className = "row"+(myVote===d.id?" mine":"");
+    row.innerHTML = '<div class="pos"></div><div class="mid"><div class="t"></div><div class="bar"><i></i></div></div><div class="num"><b></b><small></small></div>';
+    row.querySelector(".pos").textContent = i+1;
+    row.querySelector(".t").textContent = fmt(d.name);
+    if (myVote===d.id) { const s=document.createElement("span"); s.className="mine-tag"; s.textContent="твій вибір"; row.querySelector(".t").appendChild(s); }
+    row.querySelector(".bar i").style.width = ((d.votes||0)/max*100)+"%";
+    row.querySelector("b").textContent = d.votes||0;
+    row.querySelector("small").textContent = (total ? Math.round((d.votes||0)/total*100) : 0)+"%";
+    rank.appendChild(row);
+  });
+  if (!rank.children.length) rank.innerHTML = '<p class="empty">Нічого не знайдено</p>';
+}
+$("#q").oninput = renderRank;
+
+
+/* ---------- Додаткові швидкі функції ---------- */
+$("#randomPick").onclick = () => {
+  if (!diggers.length) return toast("Поки немає учасників");
+  const d = diggers[Math.floor(Math.random()*diggers.length)];
+  toast("🎲 Випало: " + fmt(d.name));
+  $("#q").value = "";
+  renderRank();
+  const row = [...document.querySelectorAll("#rank .row")].find(el => el.querySelector(".t")?.textContent.includes(fmt(d.name)));
+  if(row){ row.scrollIntoView({behavior:"smooth",block:"center"}); row.style.outline="2px solid var(--acc)"; setTimeout(()=>row.style.outline="",2200); }
+};
+
+$("#copyTop").onclick = async () => {
+  if(!diggers.length) return toast("Немає рейтингу для копіювання");
+  const lines = ["🏆 НАЙКРАЩИЙ УРБЕКС РОКУ","",...diggers.map((d,i)=>`${i+1}. ${fmt(d.name)} — ${d.votes||0} голосів`)];
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    toast("Рейтинг скопійовано 📋");
+  } catch(e) {
+    const ta=document.createElement("textarea");ta.value=lines.join("\n");document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");toast("Рейтинг скопійовано 📋");}catch(err){toast("Не вдалося скопіювати");}
+    ta.remove();
+  }
+};
+
+$("#myPlace").onclick = () => {
+  if(!myVote) return toast("Ти ще не голосував");
+  const index=diggers.findIndex(d=>d.id===myVote);
+  if(index<0) return toast("Твого вибору вже немає в рейтингу");
+  $("#q").value="";
+  renderRank();
+  const row=document.querySelectorAll("#rank .row")[index];
+  if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.style.outline="2px solid var(--green)";setTimeout(()=>row.style.outline="",2200);}
+  toast(`Твій вибір зараз на ${index+1} місці`);
+};
+
+function confetti(){
+  const e = ["🎉","🔥","🏆","⭐","🎊"];
+  for (let i=0;i<26;i++){ const s=document.createElement("span"); s.className="cf"; s.textContent=e[i%5]; s.style.left=Math.random()*100+"vw"; s.style.animationDelay=(Math.random()*.5)+"s"; document.body.appendChild(s); setTimeout(()=>s.remove(),2700); }
+}
+
+/* ---------- Голосування ---------- */
+$("#openVote").onclick = () => {
+  if (!diggers.length) return;
+  selected = null; $("#confirm").disabled = true;
+  const p = $("#pick"); p.innerHTML = "";
+  diggers.forEach(d=>{
+    const o = document.createElement("div"); o.className="opt";
+    o.innerHTML = '<div class="t"></div><div class="rd"></div>';
+    o.querySelector(".t").textContent = fmt(d.name)+(d.id===myVote?"  ✓ (твій голос)":"");
+    o.onclick = () => { if (d.id===myVote) return; selected = d.id; p.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel")); o.classList.add("sel"); $("#confirm").disabled=false; };
+    p.appendChild(o);
+  });
+  openM("#mVote");
+};
+$("#confirm").onclick = async () => {
+  if (!selected || selected===myVote) return;
+  $("#confirm").disabled = true;
+  try {
+    await store.vote(selected, myVote);
+    const changed = !!myVote;
+    myVote = selected; store_set("urbexVote", selected);
+    closeAll(); render(); toast(changed ? "Голос змінено 🔄" : "Голос враховано 🔥"); confetti();
+  } catch(e){ toast("Не вдалося проголосувати"); $("#confirm").disabled=false; console.error(e); }
+};
+
+/* ---------- Заявка на додавання ---------- */
+$("#openAdd").onclick = () => { $("#nick").value=""; openM("#mAdd"); setTimeout(()=>$("#nick").focus(),80); };
+$("#sendAdd").onclick = async () => {
+  const originalName = $("#nick").value.trim();
+  const name = fmt(originalName);
+  if (name.length < 2) return toast("Введи нік");
+  try { await store.addRequest(name,originalName); closeAll(); toast("Заявку відправлено адміну ✅"); }
+  catch(e){ toast("Помилка відправки"); console.error(e); }
+};
+
+/* ---------- Реклама: кнопка відкриває сайт, 5 тапів по картці = адмінка ---------- */
+let clicks = 0, timer = null;
+$("#adGo").addEventListener("click", e => e.stopPropagation());
+$("#ad").addEventListener("click", () => {
+  clicks++; clearTimeout(timer);
+  if (clicks >= 5) { clicks = 0; $("#pass").value=""; openM("#mPass"); setTimeout(()=>$("#pass").focus(),80); return; }
+  timer = setTimeout(()=>clicks=0, 1500);
+});
+
+/* ---------- Адмін ---------- */
+$("#enter").onclick = () => {
+  if ($("#pass").value !== ADMIN_PASS) return toast("Невірний пароль");
+  closeAll(); openM("#mAdmin"); listenReqs();
+};
+$("#pass").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#enter").click(); });
+
+function showReqs(list){
+  const box=$("#reqs"); box.innerHTML="";
+  if(!list.length){box.innerHTML='<p class="empty">Заявок немає</p>';return;}
+  list.forEach(r=>{
+    const el=document.createElement("div");el.className="req";
+    const info=document.createElement("small");info.className="req-info";info.textContent="Заявлений нік: "+(r.originalName||r.name||"—");
+    const input=document.createElement("input");input.className="req-name";input.maxLength=40;input.value=r.originalName||r.name||"";input.setAttribute("aria-label","Нікнейм для додавання");
+    const actions=document.createElement("div");actions.className="req-actions";
+    const add=document.createElement("button");add.className="btn sm";add.textContent="Додати";
+    const reject=document.createElement("button");reject.className="btn sm red";reject.textContent="✕";
+    add.onclick=async()=>{const name=fmt(input.value);if(name.length<2)return toast("Введи нікнейм");add.disabled=true;try{await store.approve({...r,name});toast("Учасника додано ✅");}catch(e){add.disabled=false;toast("Не вдалося додати");console.error(e);}};
+    reject.onclick=async()=>{try{await store.reject(r.id);toast("Заявку відхилено");}catch(e){toast("Помилка");}};
+    actions.append(add,reject);el.append(info,input,actions);box.appendChild(el);
+  });
+}
+function listenReqs(){
+  if (unsubReq) { try{unsubReq()}catch(e){} unsubReq = null; }
+  const u = store.onRequests(showReqs, () => { $("#reqs").innerHTML='<p class="empty">Немає доступу до заявок (правила Firestore)</p>'; });
+  if (typeof u === "function") unsubReq = u;
+}
+
+function renderDels(){
+  const box=$("#dels");box.innerHTML="";
+  diggers.forEach(d=>{
+    const el=document.createElement("div");el.className="req";
+    const input=document.createElement("input");input.className="req-name";input.maxLength=40;input.value=d.name||"";input.setAttribute("aria-label","Змінити нікнейм");
+    const actions=document.createElement("div");actions.className="req-actions";
+    const save=document.createElement("button");save.className="btn sm";save.textContent="Зберегти";
+    const del=document.createElement("button");del.className="btn sm red";del.textContent="Видалити";
+    save.onclick=async()=>{const name=fmt(input.value);if(name.length<2)return toast("Введи нікнейм");save.disabled=true;try{await store.updateName(d.id,name);toast("Нікнейм змінено ✅");}catch(e){toast("Не вдалося змінити нік");console.error(e);}finally{save.disabled=false;}};
+    del.onclick=async()=>{if(confirm("Видалити "+d.name+"?")){try{await store.del(d.id);toast("Учасника видалено");}catch(e){toast("Помилка видалення");}}};
+    actions.append(save,del);el.append(input,actions);box.appendChild(el);
+  });
+}
+
+
+$("#adminAdd").onclick=async()=>{const raw=$("#adminNewNick").value.trim(),name=fmt(raw);if(name.length<2)return toast("Введи нікнейм");const b=$("#adminAdd");b.disabled=true;try{await store.addDirect(name);$("#adminNewNick").value="";toast("Учасника додано ✅");}catch(e){toast("Не вдалося додати");console.error(e);}finally{b.disabled=false;}};
+  $("#adminNewNick").addEventListener("keydown",e=>{if(e.key==="Enter")$("#adminAdd").click();});
+  boot();
+
+</script>
+</body>
+</html>
