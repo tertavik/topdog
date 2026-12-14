@@ -111,6 +111,12 @@ body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"
 .offline[hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#fff;color:#111;padding:12px 18px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:99;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
+.notice-stack{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min( calc(100% - 24px), 560px);z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.notice{pointer-events:auto;background:#17251d;border:1px solid #2ecc71;border-radius:14px;padding:13px 15px;box-shadow:0 10px 35px #0009;display:flex;align-items:flex-start;gap:10px;animation:up .22s ease}
+.notice.rejected{background:#2a191b;border-color:#e5484d}
+.notice .notice-body{flex:1;min-width:0;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.notice .notice-sub{display:block;color:#b7c2bb;font-size:12px;font-weight:500;margin-top:3px}
+.notice button{background:transparent;color:inherit;border:0;font-size:18px;padding:0 2px;cursor:pointer}
 .podium{gap:8px;margin-bottom:26px}
 .pod,.pod.p1{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end}
 .pod .top{text-align:center;padding:0 2px 8px}
@@ -164,7 +170,7 @@ body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"
     <div class="stat">Голосів: <b id="total">0</b> · учасників: <b id="people">0</b> · відрив лідера: <b id="gap">0</b></div>
   </section>
 
-  <div class="offline" id="offline" hidden>📴 Офлайн-режим: голоси зберігаються тільки на цьому пристрої</div>
+  <div class="offline" id="offline" hidden>📴 Локальний режим: дані зберігаються тільки на цьому пристрої</div>
 
   <div class="actions">
     <button class="btn" id="openVote">🗳️ Проголосувати за найкращого</button>
@@ -225,7 +231,7 @@ body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"
   <div class="stats-grid" id="statsGrid"></div>
   <button class="btn sec" data-close>Закрити</button>
 </div></div>
-<div class="toast" id="toast"></div>
+<div class="notice-stack" id="noticeStack" aria-live="polite"></div>\n<div class="toast" id="toast"></div>
 
 <script type="module">
 const CFG = {
@@ -267,50 +273,76 @@ const fmt = s => { s=(s||"").trim(); if (OLD[s]) return OLD[s]; return s.toLower
 const store_get = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
 const store_set = (k,v) => { try { localStorage.setItem(k,v); } catch(e){} };
 
-/* ================= СХОВИЩЕ: ЛОКАЛЬНЕ (працює як файл) ================= */
+/* ================= СХОВИЩЕ: ЛОКАЛЬНЕ ================= */
 function localStore(){
   const KEY = "urbexLocalData";
   let data;
   try { data = JSON.parse(store_get(KEY)); } catch(e){}
-  if (!data || !data.diggers) data = { diggers: SEED.map(([name,votes],i)=>({id:"s"+i,name,votes})), requests: [] };
+  if (!data || !Array.isArray(data.diggers)) data = { diggers: SEED.map(([name,votes],i)=>({id:"s"+i,name,votes})), requests: [] };
+  if (!Array.isArray(data.requests)) data.requests=[];
   let dCb = null, rCb = null;
   const save = () => store_set(KEY, JSON.stringify(data));
-  const emit = () => { if(dCb) dCb(data.diggers.map(d=>({...d}))); if(rCb) rCb(data.requests.map(r=>({...r}))); };
+  const emit = () => { if(dCb) dCb(data.diggers.map(d=>({...d}))); if(rCb) rCb(data.requests.filter(r=>!r.status||r.status==="pending").map(r=>({...r}))); };
   save();
   return {
-    mode: "local",
-    onDiggers(cb){ dCb = cb; cb(data.diggers.map(d=>({...d}))); },
-    onRequests(cb){ rCb = cb; cb(data.requests.map(r=>({...r}))); },
-    async vote(id,prev){ const d=data.diggers.find(x=>x.id===id); if(d) d.votes=(d.votes||0)+1; const p=prev&&data.diggers.find(x=>x.id===prev); if(p) p.votes=Math.max(0,(p.votes||0)-1); save(); emit(); },
-    async addRequest(name){ data.requests.push({id:"r"+Date.now(),name}); save(); emit(); },
-    async approve(r){ data.diggers.push({id:"d"+Date.now(),name:r.name,votes:0}); data.requests=data.requests.filter(x=>x.id!==r.id); save(); emit(); },
-    async reject(id){ data.requests=data.requests.filter(x=>x.id!==id); save(); emit(); },
-    async del(id){ data.diggers=data.diggers.filter(x=>x.id!==id); save(); emit(); }
+    mode:"local",
+    onDiggers(cb){dCb=cb;cb(data.diggers.map(d=>({...d})));},
+    onRequests(cb){rCb=cb;cb(data.requests.filter(r=>!r.status||r.status==="pending").map(r=>({...r})));},
+    onMyRequests(clientId,cb){cb(data.requests.filter(r=>r.clientId===clientId&&r.status&&r.status!=="pending").map(r=>({...r})));},
+    async vote(id,prev){const d=data.diggers.find(x=>x.id===id);if(d)d.votes=(d.votes||0)+1;const p=prev&&data.diggers.find(x=>x.id===prev);if(p)p.votes=Math.max(0,(p.votes||0)-1);save();emit();},
+    async addRequest(name,originalName,clientId){const r={id:"r"+Date.now()+Math.random().toString(36).slice(2,6),name,originalName,clientId,status:"pending",createdAt:Date.now()};data.requests.push(r);save();emit();},
+    async approve(r){const name=r.name;data.diggers.push({id:"d"+Date.now()+Math.random().toString(36).slice(2,5),name,votes:0});const x=data.requests.find(x=>x.id===r.id);if(x){x.status="approved";x.finalName=name;x.updatedAt=Date.now();}save();emit();},
+    async reject(id){const x=data.requests.find(x=>x.id===id);if(x){x.status="rejected";x.updatedAt=Date.now();}save();emit();},
+    async addDirect(name){data.diggers.push({id:"d"+Date.now()+Math.random().toString(36).slice(2,5),name,votes:0});save();emit();},
+    async updateName(id,name){const d=data.diggers.find(x=>x.id===id);if(!d)throw new Error("Учасника не знайдено");d.name=name;save();emit();},
+    async del(id){data.diggers=data.diggers.filter(x=>x.id!==id);save();emit();}
   };
 }
 
-/* ================= СХОВИЩЕ: FIREBASE (онлайн, спільні голоси) ================= */
+/* ================= СХОВИЩЕ: FIREBASE ================= */
 async function cloudStore(){
-  const appM = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-  const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-  const app = appM.initializeApp(CFG);
-  const db = fs.initializeFirestore(app, { experimentalAutoDetectLongPolling: true, useFetchStreams: false });
-  const { collection, doc, onSnapshot, addDoc, setDoc, deleteDoc, updateDoc, increment, serverTimestamp } = fs;
+  const appM=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const fs=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const app=appM.initializeApp(CFG);
+  const db=fs.initializeFirestore(app,{experimentalAutoDetectLongPolling:true,useFetchStreams:false});
+  const {collection,doc,onSnapshot,addDoc,setDoc,deleteDoc,updateDoc,increment,serverTimestamp,query,where}=fs;
   return {
-    mode: "cloud",
-    onDiggers(cb,err){ return onSnapshot(collection(db,"diggers"), s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))), err); },
-    onRequests(cb,err){ return onSnapshot(collection(db,"requests"), s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))), err); },
-    async vote(id,prev){ await updateDoc(doc(db,"diggers",id), {votes: increment(1)}); if(prev){ try{ await updateDoc(doc(db,"diggers",prev), {votes: increment(-1)}); }catch(e){} } },
-    addRequest: name => addDoc(collection(db,"requests"), {name, createdAt: serverTimestamp()}),
-    async approve(r){ await addDoc(collection(db,"diggers"), {name:r.name, votes:0, createdAt:serverTimestamp()}); await deleteDoc(doc(db,"requests",r.id)); },
-    reject: id => deleteDoc(doc(db,"requests",id)),
-    del: id => deleteDoc(doc(db,"diggers",id)),
-    async seed(){ for (let i=0;i<SEED.length;i++) await setDoc(doc(db,"diggers","seed_"+i), {name:SEED[i][0], votes:SEED[i][1], createdAt:serverTimestamp()}); }
+    mode:"cloud",
+    onDiggers(cb,err){return onSnapshot(collection(db,"diggers"),s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),err);},
+    onRequests(cb,err){return onSnapshot(collection(db,"requests"),s=>cb(s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!r.status||r.status==="pending")),err);},
+    onMyRequests(clientId,cb,err){return onSnapshot(query(collection(db,"requests"),where("clientId","==",clientId)),s=>cb(s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.status&&r.status!=="pending")),err);},
+    async vote(id,prev){await updateDoc(doc(db,"diggers",id),{votes:increment(1)});if(prev){try{await updateDoc(doc(db,"diggers",prev),{votes:increment(-1)});}catch(e){}}},
+    addRequest:(name,originalName,clientId)=>addDoc(collection(db,"requests"),{name,originalName,clientId,status:"pending",createdAt:serverTimestamp()}),
+    async approve(r){await addDoc(collection(db,"diggers"),{name:r.name,votes:0,createdAt:serverTimestamp()});await updateDoc(doc(db,"requests",r.id),{status:"approved",finalName:r.name,updatedAt:serverTimestamp()});},
+    reject:id=>updateDoc(doc(db,"requests",id),{status:"rejected",updatedAt:serverTimestamp()}),
+    async addDirect(name){await addDoc(collection(db,"diggers"),{name,votes:0,createdAt:serverTimestamp()});},
+    updateName:(id,name)=>updateDoc(doc(db,"diggers",id),{name}),
+    del:id=>deleteDoc(doc(db,"diggers",id)),
+    async seed(){for(let i=0;i<SEED.length;i++)await setDoc(doc(db,"diggers","seed_"+i),{name:SEED[i][0],votes:SEED[i][1],createdAt:serverTimestamp()});}
   };
 }
 
 /* ================= ЗАГАЛЬНА ЛОГІКА ================= */
-let store = null, diggers = [], myVote = store_get("urbexVote"), selected = null, localActive = false, unsubReq = null;
+let store=null,diggers=[],myVote=store_get("urbexVote"),selected=null,localActive=false,unsubReq=null,unsubMine=null;
+const clientId=(()=>{let id=store_get("urbexClientId");if(!id){id=(crypto.randomUUID?crypto.randomUUID():"c"+Date.now()+Math.random().toString(36).slice(2));store_set("urbexClientId",id);}return id;})();
+const seenNotices=(()=>{try{return new Set(JSON.parse(store_get("urbexSeenNotices")||"[]"));}catch(e){return new Set();}})();
+function showNotice(r){
+  if(seenNotices.has(r.id))return;
+  seenNotices.add(r.id);store_set("urbexSeenNotices",JSON.stringify([...seenNotices].slice(-100)));
+  const stack=$("#noticeStack"),el=document.createElement("div");el.className="notice"+(r.status==="rejected"?" rejected":"");
+  const body=document.createElement("div");body.className="notice-body";
+  body.textContent=r.status==="approved"?"✅ Твою заявку прийнято!":"❌ Твою заявку відхилено.";
+  const sub=document.createElement("span");sub.className="notice-sub";
+  sub.textContent=r.status==="approved"?"Учасника "+(r.finalName||r.name||"") +" додано до рейтингу.":"Можеш подати іншу заявку, якщо хочеш.";
+  body.appendChild(sub);
+  const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Закрити сповіщення");close.onclick=()=>el.remove();
+  el.append(body,close);stack.appendChild(el);
+  setTimeout(()=>{if(el.isConnected)el.remove();},10000);
+}
+function listenMyNotices(){
+  if(unsubMine){try{unsubMine()}catch(e){}unsubMine=null;}
+  try{const u=store.onMyRequests(clientId,items=>items.forEach(showNotice),e=>console.error("Notifications:",e));if(typeof u==="function")unsubMine=u;}catch(e){console.error(e);}
+}
 
 function setData(list){
   diggers = list.slice().sort((a,b)=>(b.votes||0)-(a.votes||0) || a.name.localeCompare(b.name,"uk"));
@@ -329,8 +361,9 @@ function useLocal(){
 async function boot(){
   if (["file:","content:"].includes(location.protocol)) { useLocal(); return; }
   try { store = await cloudStore(); } catch(e){ console.error(e); useLocal(); return; }
+  listenMyNotices();
   let got = false, seeded = false;
-  const timer = setTimeout(()=>{ if(!got) useLocal(); }, 8000);
+  const timer = setTimeout(()=>{ if(!got&&!localActive){console.warn("Firebase: timeout loading diggers");useLocal();} }, 10000);
   store.onDiggers(list=>{
     if (localActive) return;
     got = true; clearTimeout(timer);
@@ -383,17 +416,30 @@ function renderRank(){
 }
 $("#q").oninput = renderRank;
 
-
-/* ---------- Додаткові швидкі функції ---------- */
-$("#randomPick").onclick = () => {
-  if (!diggers.length) return toast("Поки немає учасників");
-  const d = diggers[Math.floor(Math.random()*diggers.length)];
-  toast("🎲 Випало: " + fmt(d.name));
-  $("#q").value = "";
-  renderRank();
-  const row = [...document.querySelectorAll("#rank .row")].find(el => el.querySelector(".t")?.textContent.includes(fmt(d.name)));
-  if(row){ row.scrollIntoView({behavior:"smooth",block:"center"}); row.style.outline="2px solid var(--acc)"; setTimeout(()=>row.style.outline="",2200); }
+$("#statsOpen").onclick=()=>{
+  const total=diggers.reduce((a,d)=>a+(d.votes||0),0);
+  const zero=diggers.filter(d=>(d.votes||0)===0).length;
+  const avg=diggers.length?(total/diggers.length).toFixed(1):"0";
+  const leader=diggers[0];
+  const gap=diggers.length>1?(diggers[0].votes||0)-(diggers[1].votes||0):0;
+  const cards=[
+    ["Учасників",diggers.length],
+    ["Усього голосів",total],
+    ["Без голосів",zero],
+    ["У середньому",avg],
+    ["Відрив лідера",gap],
+    ["Лідер",leader?fmt(leader.name):"—"]
+  ];
+  const grid=$("#statsGrid");grid.innerHTML="";
+  cards.forEach(([label,value])=>{
+    const card=document.createElement("div");card.className="stat-card"+(label==="Лідер"?" wide":"");
+    const small=document.createElement("small");small.textContent=label;
+    const b=document.createElement("b");b.textContent=value;
+    card.append(small,b);grid.appendChild(card);
+  });
+  openM("#mStats");
 };
+
 
 $("#copyTop").onclick = async () => {
   if(!diggers.length) return toast("Немає рейтингу для копіювання");
@@ -455,8 +501,10 @@ $("#sendAdd").onclick = async () => {
   const originalName = $("#nick").value.trim();
   const name = fmt(originalName);
   if (name.length < 2) return toast("Введи нік");
-  try { await store.addRequest(name,originalName); closeAll(); toast("Заявку відправлено адміну ✅"); }
-  catch(e){ toast("Помилка відправки"); console.error(e); }
+  const b=$("#sendAdd");b.disabled=true;b.textContent="Відправляємо…";
+  try { await store.addRequest(name,originalName,clientId); closeAll(); toast("Заявку відправлено адміну ✅"); }
+  catch(e){ toast("Помилка відправки. Перевір інтернет або доступ до Firestore."); console.error(e); }
+  finally { b.disabled=false;b.textContent="Відправити"; }
 };
 
 /* ---------- Реклама: кнопка відкриває сайт, 5 тапів по картці = адмінка ---------- */
@@ -485,8 +533,8 @@ function showReqs(list){
     const actions=document.createElement("div");actions.className="req-actions";
     const add=document.createElement("button");add.className="btn sm";add.textContent="Додати";
     const reject=document.createElement("button");reject.className="btn sm red";reject.textContent="✕";
-    add.onclick=async()=>{const name=fmt(input.value);if(name.length<2)return toast("Введи нікнейм");add.disabled=true;try{await store.approve({...r,name});toast("Учасника додано ✅");}catch(e){add.disabled=false;toast("Не вдалося додати");console.error(e);}};
-    reject.onclick=async()=>{try{await store.reject(r.id);toast("Заявку відхилено");}catch(e){toast("Помилка");}};
+    add.onclick=async()=>{const name=fmt(input.value);if(name.length<2)return toast("Введи нікнейм");add.disabled=true;try{await store.approve({...r,name});toast("Учасника додано ✅");}catch(e){toast("Не вдалося додати");console.error(e);}finally{add.disabled=false;}};
+    reject.onclick=async()=>{reject.disabled=true;try{await store.reject(r.id);toast("Заявку відхилено");}catch(e){toast("Не вдалося відхилити");console.error(e);}finally{reject.disabled=false;}};
     actions.append(add,reject);el.append(info,input,actions);box.appendChild(el);
   });
 }
@@ -513,7 +561,7 @@ function renderDels(){
 
 $("#adminAdd").onclick=async()=>{const raw=$("#adminNewNick").value.trim(),name=fmt(raw);if(name.length<2)return toast("Введи нікнейм");const b=$("#adminAdd");b.disabled=true;try{await store.addDirect(name);$("#adminNewNick").value="";toast("Учасника додано ✅");}catch(e){toast("Не вдалося додати");console.error(e);}finally{b.disabled=false;}};
   $("#adminNewNick").addEventListener("keydown",e=>{if(e.key==="Enter")$("#adminAdd").click();});
-  boot();
+  boot().catch(e=>{console.error("Startup error:",e);useLocal();});
 
 </script>
 </body>
